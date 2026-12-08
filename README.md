@@ -1,11 +1,44 @@
+## Use this template
+
+Clone the `nshm` branch, or press "Use this template" on GitHub (it takes the repository's default branch, so make
+`nshm` the default first):
+
+```sh
+git clone --branch nshm https://github.com/Teages/teages-template nshm-counter
+cd nshm-counter
+```
+
+> [!NOTE]
+> Rename it before anything else: `Cargo.toml`'s `name` (the `ext/` directory follows it), `nsh.json`'s `name` and
+> `"exports"` key, the `#[native_module("...")]` specifier, the imports in `src/index.tsx` and `playground/App.tsx`,
+> and this README. [Rename it](#rename-it) lists each file.
+
+Then replace the counter with your feature. Rust that needs the platform, the speed or a crate goes in
+`ext/nshm-counter/src/lib.rs`, and the TSX built on it goes in `src/index.tsx`. `Cargo.toml` and `nsh.json` sit at the
+root and describe one package, with `[lib] path` pointing Cargo at the Rust in `ext/`.
+
+`playground/` is the development app, wired to this checkout by path with no setup: `cd playground`, then
+`nsh check`, `nsh build`, `nsh run` or `nsh test`.
+
+Lint and format the TSX with pnpm:
+
+```sh
+pnpm install
+pnpm lint
+pnpm fmt
+```
+
+Publish it as an nshm: `cargo publish` (the keyword `nshm` lists it on crates.io), or push it and tag the version
+(`git tag v0.1.0 && git push --tags`). Apps then take it with `nsh add nshm-counter`, with
+`nsh add github:<owner>/<repo>`, or with `nsh add --path ../nshm-counter` while it is a local directory.
+
 # nshm-counter
 
 An [nshm](https://nsh.dev/docs/nshm) template that has both halves of one: Rust in `ext/nshm-counter/src/lib.rs`
 and TSX in `src/index.tsx`. It comes with one use case, a counter. `Counter` keeps the count in Rust, and the TSX
 export `CounterButton` draws it with `nsh`'s primitives and presses through to that class.
 
-Use it as the starting point of an nshm of your own: rename it (below), replace the counter with your feature, and
-keep the two specifiers and the two manifests in step.
+The sections below describe each part in full.
 
 ## Layout
 
