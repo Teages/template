@@ -4,9 +4,14 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 description = "A counter kept in Rust and drawn from TSX: an NSH module template"
-keywords = ["nshm"]
+keywords = [ "nshm" ]
 repository = "https://github.com/Teages/teages-template"
-exclude = ["/target", "/playground", "/.agents", "/skills-lock.json"]
+exclude = [
+  "/target",
+  "/playground",
+  "/.agents",
+  "/skills-lock.json"
+]
 
 # The Rust lives in `ext/`, as an app's own does (`nsh init --template mixed`).
 # A standalone nshm keeps one package at its root, so `[lib] path` names the
