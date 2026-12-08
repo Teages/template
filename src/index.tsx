@@ -1,5 +1,6 @@
 // The TSX of `nshm-counter`: a helper written on top of the Rust in
-// `src/lib.rs`, exported to apps as `nshm-counter` (`nsh.json` "exports").
+// `ext/nshm-counter-native/src/lib.rs`, exported to apps as `nshm-counter`
+// (`nsh.json` "exports").
 
 import { signal, Text, View } from "nsh";
 import { Counter } from "nshm-counter/native";

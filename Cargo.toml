@@ -8,6 +8,12 @@ keywords = ["nshm"]
 repository = "https://github.com/Teages/teages-template"
 exclude = ["/target"]
 
+# The Rust lives in `ext/`, as an app's own does (`nsh init --template mixed`).
+# A standalone nshm keeps one package at its root, so `[lib] path` names the
+# file there and `ext/nshm-counter-native/` holds no `Cargo.toml`.
+[lib]
+path = "ext/nshm-counter-native/src/lib.rs"
+
 # An nshm is a crate of its own, developed beside an app (`nsh add --path ..`),
 # not a member of another workspace.
 [workspace]

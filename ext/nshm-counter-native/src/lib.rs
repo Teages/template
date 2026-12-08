@@ -1,5 +1,9 @@
 //! The Rust of `nshm-counter`: the count itself, which `src/index.tsx` draws.
 //!
+//! It lives in `ext/nshm-counter-native/src/lib.rs`, where `nsh init --template
+//! mixed` puts an app's Rust; the `[lib] path` in `Cargo.toml` names it, since
+//! a standalone nshm keeps one package at its root.
+//!
 //! TSX imports what `#[native_module]` registers from `nshm-counter/native`,
 //! the specifier below. Its TypeScript declarations are generated from these
 //! types, doc comments included, into an app's `.nsh/types`.
