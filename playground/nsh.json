@@ -1,0 +1,11 @@
+{
+  "name": "nshm-counter-playground",
+  "id": "com.example.nshmcounterplayground",
+  "version": "1.0.0",
+  "build": 1,
+  "dependencies": {
+    "nshm-counter": {
+      "path": ".."
+    }
+  }
+}

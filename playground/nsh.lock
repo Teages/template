@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "nshm-counter",
+      "version": "0.1.0",
+      "path": "..",
+      "module": "nshm-counter/native",
+      "exports": {
+        "nshm-counter": "src/index.tsx"
+      }
+    }
+  ]
+}

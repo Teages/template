@@ -51,3 +51,20 @@ jobs:
           EOF
           nsh check
           nsh build
+
+  playground:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install nsh
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # The app in the repository, from the clean checkout it is committed in.
+      - name: Check, build and test the playground
+        run: |
+          cd playground
+          nsh check
+          nsh build
+          nsh test

@@ -14,6 +14,7 @@ Cargo.toml                      the package: nsh-core, and the [lib] path into e
 nsh.json                        the manifest: name, version, the TSX it exports
 src/index.tsx                   the TSX: exports CounterButton, imports Counter from "nshm-counter/native"
 ext/nshm-counter/src/lib.rs     the Rust: #[native_module("nshm-counter/native")], which exports Counter
+playground/                     a TSX app for trying it out, wired to this package by path
 ```
 
 `src/` holds the TSX and `ext/` the Rust, as in an app made with `nsh init --template mixed`. One difference: an
@@ -80,39 +81,40 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
-The TSX is checked where it runs, in an app. To do that here, make a throwaway app, add this directory to it, and
-check it:
+The TSX is checked where it runs, in an app: `playground/` is that app, and `cd playground && nsh check` checks this
+nshm's TSX against the Rust's declarations. CI also installs the package into a fresh app outside the repository
+(`nsh add --path …`) and checks and builds it there, which proves it works from the outside.
 
-```sh
-nsh init /tmp/nshm-app --template ts --name nshm-app
-cd /tmp/nshm-app
-nsh add --path "$OLDPWD"
-cat > App.tsx <<'EOF'
-import { mount, View } from "nsh";
-import { CounterButton } from "nshm-counter";
-
-function App() {
-  return (
-    <View class="flex-1 items-center justify-center bg-background">
-      <CounterButton label="Press it" />
-    </View>
-  );
-}
-
-mount(App);
-EOF
-nsh check      # type checks the app and this nshm's TSX against the Rust's declarations
-nsh build      # bundles the app, with this nshm in it
-nsh run        # and shows it on this machine, with hot updates
-```
-
-`nsh test` with a `*.test.tsx` in the app runs the component headless, `Counter` included. CI runs the same setup.
-
-Editors read the same declarations: `.nsh/types` is written next to the app's `nsh.json`, not here, so open the app
-while you edit this nshm. That is also why the repository has no `tsconfig.json` of its own.
+Editors read the same declarations: `.nsh/types` is written next to an app's `nsh.json` (the playground's included),
+not here. That is also why the repository has no `tsconfig.json` of its own.
 
 The first command that needs the Rust builds the crate once, optimized, in `~/.nsh/builds`, shared by every app that
 uses this version.
+
+## Playground
+
+`playground/` is this nshm's development app: the docs' "develop it beside an app" with `nsh add --path`
+([nshm: A Rust nshm](https://nsh.dev/docs/nshm#a-rust-nshm)), realized inside the repository. It is a TSX app made
+with `nsh init playground --template ts --name nshm-counter-playground`, whose `App.tsx` draws `CounterButton` and
+whose `App.test.tsx` presses it twice, so every change to `src/` or `ext/` shows up there at once.
+
+```sh
+cd playground
+nsh check      # type checks the app and this nshm's TSX against the Rust's declarations
+nsh run        # shows it on this machine, with hot updates on save
+nsh test       # App.test.tsx, headless, through the Rust
+nsh build      # bundles it into .nsh/out
+```
+
+No setup step is needed, and none is hidden in a local file: `playground/nsh.json` lists
+`{ "nshm-counter": { "path": ".." } }` and `playground/nsh.lock` pins the same `"path": ".."`, both committed. A
+path is recorded as it was given and read relative to the app's `nsh.json`, so the pair stays true in a clone
+anywhere on disk. If the entry is ever removed, `nsh add --path ..` inside `playground/` writes it again; commit
+`playground/nsh.lock` with it.
+
+`nsh` writes the playground's generated files to `playground/.nsh/`, and the Rust builds land in the checkout's
+`target/`; both are ignored. Rename it along with the package: `playground/App.tsx` imports `CounterButton` from
+`nshm-counter`.
 
 ## Rename it
 
