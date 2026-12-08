@@ -1,10 +1,9 @@
 ## Use this template
 
-Clone the `nshm` branch, or press "Use this template" on GitHub (it takes the repository's default branch, so make
-`nshm` the default first):
+Take the template with [giget](https://github.com/unjs/giget) into a directory named after your package:
 
 ```sh
-git clone --branch nshm https://github.com/Teages/teages-template nshm-counter
+npx giget@latest gh:Teages/template#nshm nshm-counter
 cd nshm-counter
 ```
 
