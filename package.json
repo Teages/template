@@ -6,6 +6,7 @@
   "author": "Teages",
   "license": "MIT",
   "scripts": {
+    "prepare": "nsh check playground",
     "lint": "eslint",
     "fmt": "eslint --fix",
     "check": "nsh check",
