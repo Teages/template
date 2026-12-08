@@ -1,0 +1,30 @@
+{
+  "name": "template",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "",
+  "author": "Teages",
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint",
+    "fmt": "eslint --fix",
+    "check": "nsh check",
+    "test": "nsh test"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^26",
+      "onFail": "download"
+    }
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
+    "eslint": "^10.13.0"
+  }
+}

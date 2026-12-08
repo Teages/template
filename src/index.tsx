@@ -2,8 +2,8 @@
 // `ext/nshm-counter/src/lib.rs`, exported to apps as `nshm-counter`
 // (`nsh.json` "exports").
 
-import { signal, Text, View } from "nsh";
-import { Counter } from "nshm-counter/native";
+import { signal, Text, View } from 'nsh'
+import { Counter } from 'nshm-counter/native'
 
 /**
  * A press adds one to a count kept in Rust.
@@ -12,12 +12,12 @@ import { Counter } from "nshm-counter/native";
  * mirrors the Rust value in a signal, and `increment` returns the new count.
  */
 export function CounterButton(props: { label?: string }) {
-  const counter = new Counter();
-  const count = signal(counter.count);
+  const counter = new Counter()
+  const count = signal(counter.count)
   return (
     <View class="items-start gap-2">
       <Text class="text-sm text-muted-foreground">
-        {props.label ?? "Counter"}
+        {props.label ?? 'Counter'}
       </Text>
       <View
         role="button"
@@ -27,5 +27,5 @@ export function CounterButton(props: { label?: string }) {
         <Text class="text-primary-foreground">{`Pressed ${count()} times`}</Text>
       </View>
     </View>
-  );
+  )
 }

@@ -1,5 +1,5 @@
-import { mount, Text, View } from "nsh";
-import { CounterButton } from "nshm-counter";
+import { mount, Text, View } from 'nsh'
+import { CounterButton } from 'nshm-counter'
 
 function App() {
   return (
@@ -9,7 +9,7 @@ function App() {
       </Text>
       <CounterButton label="Press the Rust counter" />
     </View>
-  );
+  )
 }
 
-mount(App);
+mount(App)

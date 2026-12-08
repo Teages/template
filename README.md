@@ -54,18 +54,18 @@ Then import the TSX:
 
 ```tsx
 // App.tsx
-import { mount, View } from "nsh";
-import { CounterButton } from "nshm-counter";
+import { mount, View } from 'nsh'
+import { CounterButton } from 'nshm-counter'
 
 function App() {
   return (
     <View class="flex-1 items-center justify-center bg-background">
       <CounterButton label="Press it" />
     </View>
-  );
+  )
 }
 
-mount(App);
+mount(App)
 ```
 
 `nsh add` prints both specifiers it installed. `nshm-counter` gives the TSX exports, and `nshm-counter/native` gives
@@ -90,6 +90,19 @@ not here. That is also why the repository has no `tsconfig.json` of its own.
 
 The first command that needs the Rust builds the crate once, optimized, in `~/.nsh/builds`, shared by every app that
 uses this version.
+
+## Lint
+
+The TSX is linted with ESLint and `@antfu/eslint-config`'s flat config (`eslint.config.js`). The config covers the
+other files it knows too: the code blocks in this README, `nsh.json`, the workflows and `Cargo.toml`.
+
+```sh
+pnpm install   # once
+pnpm lint      # src/, playground/, and the rest
+pnpm fmt       # the same, fixing what it can
+```
+
+CI runs `pnpm install --frozen-lockfile` and `pnpm lint` with the Node and pnpm versions `package.json` asks for.
 
 ## Playground
 
