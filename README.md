@@ -1,6 +1,6 @@
 # nshm-counter
 
-An [nshm](https://nsh.dev/docs/nshm) template that has both halves of one: Rust in `ext/nshm-counter-native/src/lib.rs`
+An [nshm](https://nsh.dev/docs/nshm) template that has both halves of one: Rust in `ext/nshm-counter/src/lib.rs`
 and TSX in `src/index.tsx`. It comes with one use case, a counter. `Counter` keeps the count in Rust, and the TSX
 export `CounterButton` draws it with `nsh`'s primitives and presses through to that class.
 
@@ -10,16 +10,16 @@ keep the two specifiers and the two manifests in step.
 ## Layout
 
 ```text
-Cargo.toml                           the package: nsh-core, and the [lib] path into ext/
-nsh.json                             the manifest: name, version, the TSX it exports
-src/index.tsx                        the TSX: exports CounterButton, imports Counter from "nshm-counter/native"
-ext/nshm-counter-native/src/lib.rs   the Rust: #[native_module("nshm-counter/native")], which exports Counter
+Cargo.toml                      the package: nsh-core, and the [lib] path into ext/
+nsh.json                        the manifest: name, version, the TSX it exports
+src/index.tsx                   the TSX: exports CounterButton, imports Counter from "nshm-counter/native"
+ext/nshm-counter/src/lib.rs     the Rust: #[native_module("nshm-counter/native")], which exports Counter
 ```
 
 `src/` holds the TSX and `ext/` the Rust, as in an app made with `nsh init --template mixed`. One difference: an
 app's `ext/<name>/` is a crate of its own, with its own `Cargo.toml`; an nshm is a single package, since `nsh.json`
 and the package beside it must name the same thing. So this `Cargo.toml` stays the only manifest and points at the
-Rust with `[lib] path`, `ext/nshm-counter-native/` has none, and Cargo runs from the root.
+Rust with `[lib] path`, `ext/nshm-counter/` has none, and Cargo runs from the root.
 
 The two manifests describe one package and have to agree:
 
@@ -31,7 +31,7 @@ The two manifests describe one package and have to agree:
   not the TSX one (the CLI refuses a package that uses one specifier for both), so it takes the `/native` suffix, as
   an app's own crate does.
 
-What lives where: state and work that wants Rust stay in `ext/nshm-counter-native/src/lib.rs`, and `src/index.tsx`
+What lives where: state and work that wants Rust stay in `ext/nshm-counter/src/lib.rs`, and `src/index.tsx`
 holds the TSX helpers built on top of it. `nsh` generates the Rust's TypeScript declarations from its types and doc
 comments, so TSX is checked against the real signatures.
 
@@ -118,18 +118,17 @@ uses this version.
 
 | File | What to change |
 |---|---|
-| `Cargo.toml` | `name` (the package name), `[lib] path`, and `description`, `repository`, `keywords` for a published crate |
+| `Cargo.toml` | `name` (the package name, which the `ext/` directory is named after too), `[lib] path`, and `description`, `repository`, `keywords` for a published crate |
 | `nsh.json` | `name`, the `"exports"` key, and `version` when it changes in `Cargo.toml` |
-| `ext/nshm-counter-native/` | the directory's name, here `<package>-native` |
-| `ext/nshm-counter-native/src/lib.rs` | the `#[native_module("...")]` specifier |
+| `ext/nshm-counter/src/lib.rs` | the `#[native_module("...")]` specifier |
 | `src/index.tsx` | the `import { Counter } from "..."` specifier |
-| `README.md` | the title, the layout and the examples |
+| `README.md` | the title, the layout, the playground import and the examples |
 | `.github/workflows/ci.yml` | the import in the throwaway app |
 
-Keep the names in step: the package name (the crate's and `nsh.json`'s), the TSX specifier (`nsh.json` `"exports"`,
-the package name itself by convention), the native specifier (`<name>/native`), and the `ext/` directory
-(`<name>-native`, the name `nsh init --template mixed` gives an app's own crate). Every TSX specifier must be the
-package name or start with it.
+Keep the names in step: the package name (the crate's and `nsh.json`'s), the `ext/` directory (the crate's name, as
+`nsh init --template mixed` names an app's own crate after the app, so `git mv ext/nshm-counter ext/<name>` with a
+rename), the TSX specifier (`nsh.json` `"exports"`, the package name itself by convention), and the native specifier
+(`<name>/native`). Every TSX specifier must be the package name or start with it.
 
 ## Versions and publishing
 

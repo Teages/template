@@ -1,6 +1,6 @@
 //! The Rust of `nshm-counter`: the count itself, which `src/index.tsx` draws.
 //!
-//! It lives in `ext/nshm-counter-native/src/lib.rs`, where `nsh init --template
+//! It lives in `ext/nshm-counter/src/lib.rs`, where `nsh init --template
 //! mixed` puts an app's Rust; the `[lib] path` in `Cargo.toml` names it, since
 //! a standalone nshm keeps one package at its root.
 //!
