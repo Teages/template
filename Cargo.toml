@@ -1,0 +1,17 @@
+[package]
+name = "nshm-counter"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "A counter kept in Rust and drawn from TSX: an NSH module template"
+keywords = ["nshm"]
+repository = "https://github.com/Teages/teages-template"
+exclude = ["/target"]
+
+# An nshm is a crate of its own, developed beside an app (`nsh add --path ..`),
+# not a member of another workspace.
+[workspace]
+
+[dependencies]
+# The NSH this nshm builds with. `nsh add` checks it against the running `nsh`.
+nsh-core = "0.8"

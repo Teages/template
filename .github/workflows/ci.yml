@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
+  nshm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install nsh
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # Its TSX is type checked where it runs: in an app that imports it.
+      - name: Check and build the nshm in an app
+        run: |
+          nsh init "$RUNNER_TEMP/app" --template ts --name nshm-check
+          cd "$RUNNER_TEMP/app"
+          nsh add --path "$GITHUB_WORKSPACE"
+          cat > App.tsx <<'EOF'
+          import { mount, View } from "nsh";
+          import { CounterButton } from "nshm-counter";
+
+          function App() {
+            return (
+              <View class="flex-1 items-center justify-center bg-background">
+                <CounterButton label="Press it" />
+              </View>
+            );
+          }
+
+          mount(App);
+          EOF
+          nsh check
+          nsh build

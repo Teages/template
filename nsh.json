@@ -1,0 +1,8 @@
+{
+  "name": "nshm-counter",
+  "version": "0.1.0",
+  "nsh": ">=0.8",
+  "exports": {
+    "nshm-counter": "src/index.tsx"
+  }
+}

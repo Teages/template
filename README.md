@@ -1,0 +1,152 @@
+# nshm-counter
+
+An [nshm](https://nsh.dev/docs/nshm) template that has both halves of one: Rust in `src/lib.rs` and TSX in
+`src/index.tsx`. It comes with one use case, a counter. `Counter` keeps the count in Rust, and the TSX export
+`CounterButton` draws it with `nsh`'s primitives and presses through to that class.
+
+Use it as the starting point of an nshm of your own: rename it (below), replace the counter with your feature, and
+keep the two specifiers and the two manifests in step.
+
+## Layout
+
+```text
+Cargo.toml       the crate: nsh-core, and the NSH it builds with
+nsh.json         the manifest: name, version, the TSX it exports
+src/lib.rs       the Rust: #[native_module("nshm-counter/native")], which exports Counter
+src/index.tsx    the TSX: exports CounterButton, imports Counter from "nshm-counter/native"
+```
+
+The two manifests describe one package and have to agree:
+
+- `Cargo.toml`'s `name` and `version` are the nshm's. `nsh.json` repeats both, and `nsh add` fails when either differs.
+- `nsh.json`'s `"nsh"` is the NSH it works with, and the crate's `nsh-core` requirement is the same statement to
+  Cargo. `nsh add` checks the latter against the running `nsh` before anything compiles.
+- `nsh.json`'s `"exports"` maps a specifier, here `nshm-counter`, to a TSX entry file inside the package.
+- `#[native_module("nshm-counter/native")]` names what TSX imports from the Rust. It has to be a specifier of its own,
+  not the TSX one (the CLI refuses a package that uses one specifier for both), so it takes the `/native` suffix, as
+  an app's own crate does.
+
+What lives where: state and work that wants Rust stay in `src/lib.rs`, and `src/index.tsx` holds the TSX helpers built
+on top of it. `nsh` generates the Rust's TypeScript declarations from its types and doc comments, so TSX is checked
+against the real signatures.
+
+## Use it from an app
+
+While you develop it, an app installs the directory as it is:
+
+```sh
+nsh add --path ../nshm-counter
+```
+
+From Git, an app takes a version tag (`v0.1.0` or `0.1.0`), or a branch or commit with `--rev`:
+
+```sh
+nsh add github:<owner>/nshm-counter
+```
+
+Then import the TSX:
+
+```tsx
+// App.tsx
+import { mount, View } from "nsh";
+import { CounterButton } from "nshm-counter";
+
+function App() {
+  return (
+    <View class="flex-1 items-center justify-center bg-background">
+      <CounterButton label="Press it" />
+    </View>
+  );
+}
+
+mount(App);
+```
+
+`nsh add` prints both specifiers it installed. `nshm-counter` gives the TSX exports, and `nshm-counter/native` gives
+the Rust's own `Counter`, which an app may import too. Apps call `nsh upgrade` and `nsh remove` as with any nshm.
+
+## Check and build
+
+Rust first, in this directory:
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+```
+
+The TSX is checked where it runs, in an app. To do that here, make a throwaway app, add this directory to it, and
+check it:
+
+```sh
+nsh init /tmp/nshm-app --template ts --name nshm-app
+cd /tmp/nshm-app
+nsh add --path "$OLDPWD"
+cat > App.tsx <<'EOF'
+import { mount, View } from "nsh";
+import { CounterButton } from "nshm-counter";
+
+function App() {
+  return (
+    <View class="flex-1 items-center justify-center bg-background">
+      <CounterButton label="Press it" />
+    </View>
+  );
+}
+
+mount(App);
+EOF
+nsh check      # type checks the app and this nshm's TSX against the Rust's declarations
+nsh build      # bundles the app, with this nshm in it
+nsh run        # and shows it on this machine, with hot updates
+```
+
+`nsh test` with a `*.test.tsx` in the app runs the component headless, `Counter` included. CI runs the same setup.
+
+Editors read the same declarations: `.nsh/types` is written next to the app's `nsh.json`, not here, so open the app
+while you edit this nshm. That is also why the repository has no `tsconfig.json` of its own.
+
+The first command that needs the Rust builds the crate once, optimized, in `~/.nsh/builds`, shared by every app that
+uses this version.
+
+## Rename it
+
+| File | What to change |
+|---|---|
+| `Cargo.toml` | `name` (the package name), and `description`, `repository`, `keywords` for a published crate |
+| `nsh.json` | `name`, the `"exports"` key, and `version` when it changes in `Cargo.toml` |
+| `src/lib.rs` | the `#[native_module("...")]` specifier |
+| `src/index.tsx` | the `import { Counter } from "..."` specifier |
+| `README.md` | the title, the layout and the examples |
+| `.github/workflows/ci.yml` | the import in the throwaway app |
+
+Keep three names in step: the package name (the crate's and `nsh.json`'s), the TSX specifier (`nsh.json` `"exports"`,
+the package name itself by convention), and the native specifier (`<name>/native`). Every TSX specifier must be the
+package name or start with it.
+
+## Versions and publishing
+
+A version reaches apps in one of two ways:
+
+- **crates.io**, as any crate: bump the version in `Cargo.toml` and `nsh.json` together, then `cargo publish`. The
+  keyword `nshm` is how crates.io lists it under [crates.io/keywords/nshm](https://crates.io/keywords/nshm). Apps take
+  it with `nsh add nshm-counter` or `nsh add nshm-counter@0.1`.
+- **Git**, by tag: `git tag v0.1.0 && git push --tags`. The tag's version must be the one `nsh.json` says, and apps
+  take it with `nsh add github:<owner>/nshm-counter`.
+
+An nshm ships its own schedule: bump the version for every change an app can notice. A TSX nshm's code is part of the
+app's bundle, so it must stay inside this repository, and its files do not reach outside it.
+
+## Docs
+
+- [nshm](https://nsh.dev/docs/nshm): what an nshm is, installing one, the lock file, dependencies, publishing.
+- [Writing an nshm](https://nsh.dev/docs/nshm#writing-an-nshm), with [A Rust nshm](https://nsh.dev/docs/nshm#a-rust-nshm)
+  and [A TSX nshm](https://nsh.dev/docs/nshm#a-tsx-nshm).
+- [Extending a Rust app with TSX](https://nsh.dev/docs/rust#extending-a-rust-app-with-tsx): components, modules and
+  classes, and how each Rust signature shows up in TSX.
+- [CLI](https://nsh.dev/docs/cli): `nsh add`, `nsh check`, `nsh build`, `nsh test`.
+- [Project structure](https://nsh.dev/docs/project-structure): `nsh.json` keys and `.nsh/types`.
+
+## License
+
+Published under [MIT License](./LICENSE).
