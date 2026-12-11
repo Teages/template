@@ -5,9 +5,9 @@ import DrizzlePlugin from '@pothos/plugin-drizzle'
 import RelayPlugin from '@pothos/plugin-relay'
 import SimpleObjectsPlugin from '@pothos/plugin-simple-objects'
 import WithInputPlugin from '@pothos/plugin-with-input'
-import { getTableConfig } from 'drizzle-orm/pg-core'
-import { useDrizzle } from '#drizzle'
+import { getTableConfig } from 'drizzle-orm/sqlite-core'
 import { relations } from '#server/database/relations'
+import { useDrizzle } from '#server/utils/db'
 
 export const builder = new SchemaBuilder<{
   Context: { event: H3Event }

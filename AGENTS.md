@@ -12,11 +12,12 @@ You will need to find a good [nuxt ui template](https://ui.nuxt.com/templates) w
 
 
 ## Frameworks / Libraries
-- Nuxt 5 (nightly) & Nitro 3
+- Nuxt 5 (nightly) & Nitro 3 (`cloudflare-module` preset with Miniflare local dev)
+- Cloudflare D1 + Drizzle ORM (`#server/utils/db`)
 - **Explicit imports only**: Nuxt auto-imports are disabled through `nuxt-explicit-imports` (`explicitImports.mode: 'strict'` in `nuxt.config.ts`). Import composables, components and server helpers yourself — see [Explicit imports](#explicit-imports).
 - GraphQL, check `shared/schema.graphql`
 - Persisted operations: `modules/persisted-operations` extracts Gazania operations from `app/` into the Nitro virtual module `#graphql/persisted-operations`. Production Yoga executes only those documents.
-- Better Auth
+- Better Auth (Web Crypto PBKDF2 password hashing for Cloudflare Workers CPU compatibility)
 
 ## Structure
 
@@ -43,7 +44,7 @@ Auto-imports are off for `imports`, `components` and `server`; the build fails o
 | `app/composables/**`, `app/utils/**` | `~/composables/...`, `~/utils/...` |
 | `shared/**` | `#shared/...` |
 | Vue components, Nuxt UI components (`UButton`, `UCard`, ...), `NuxtLink`, `NuxtPage` | `#components` or `~/components/<path>.vue` |
-| Server helpers (`useDrizzle`) | `#drizzle`, `#server/utils/...` |
+| Server helpers (`useDrizzle`, `useAuth`) | `#server/utils/...` |
 | h3 / Nitro (`defineEventHandler`) | `nitro/h3`, `nitro/app` |
 
 ```vue

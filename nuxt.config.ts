@@ -9,6 +9,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    preset: 'cloudflare-module',
     experimental: {
       tasks: true,
       asyncContext: true,
@@ -21,6 +22,36 @@ export default defineNuxtConfig({
   vite: {
     define: {
       'import.meta.env.UPDATE_SCHEMA': false,
+    },
+    environments: {
+      nitro: {
+        resolve: {
+          // Keep Pothos, GraphQL, Yoga, and Envelop in one Vite module graph
+          // under workerd so schema objects and prototype augmentations are
+          // never split across CJS/ESM realms.
+          noExternal: [
+            /^@pothos\//,
+            /^graphql($|\/|-)/,
+            /^@graphql-yoga\//,
+            /^@envelop\//,
+            /^@graphql-tools\//,
+          ],
+        },
+      },
+      ssr: {
+        resolve: {
+          // Keep Vue and CJS/dual-package Vue ecosystem deps in Vite's module
+          // graph under workerd so `require('vue')` never hits `vue.cjs.js`.
+          noExternal: [
+            /^vue($|\/|-)/,
+            /^@vue\//,
+            /^@vueuse\//,
+            /^reka-ui($|\/)/,
+            /^@nuxt\/ui($|\/)/,
+            /^@nuxt\/icon($|\/)/,
+          ],
+        },
+      },
     },
     optimizeDeps: {
       include: ['gazania', 'graphql', 'better-auth/vue'],
@@ -35,7 +66,10 @@ export default defineNuxtConfig({
     },
     serverTsConfig: {
       include: [
+        '../scripts/better-auth.config.ts',
+        '../scripts/schema-update-handler.ts',
         '../test/api/**/*.ts',
+        '../test/e2e/utils/db/handler.ts',
         '../test/unit/server/**/*.ts',
       ],
     },
@@ -46,10 +80,17 @@ export default defineNuxtConfig({
         '../modules/*/index.ts',
         '../test/projects/*.ts',
       ],
+      exclude: [
+        '../scripts/better-auth.config.ts',
+        '../scripts/schema-update-handler.ts',
+      ],
     },
     sharedTsConfig: {
       include: [
         '../test/e2e/**/*.ts',
+      ],
+      exclude: [
+        '../test/e2e/utils/db/handler.ts',
       ],
     },
   },
@@ -59,7 +100,6 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     '@nuxt/ui',
     '@vueuse/nuxt',
-    '@teages/nitro-drizzle/nuxt',
     'nuxt-explicit-imports',
   ],
 
@@ -67,14 +107,16 @@ export default defineNuxtConfig({
     mode: 'strict',
   },
 
-  $test: {
-    // Browser-mode component tests are served by a bare Vite dev server
-    // without the nitro `/api/_nuxt_icon` route, so `icon.provider: 'server'`
-    // would 404 per icon. Bundle the icons used in app code client-side
-    // instead, so they resolve without any request.
-    icon: {
-      clientBundle: { scan: true },
+  hooks: {
+    'nitro:config': (nitroConfig) => {
+      if (nitroConfig.dev) {
+        nitroConfig.plugins ??= []
+        nitroConfig.plugins.push('~~/server/database/dev-migrate-plugin.ts')
+      }
     },
+  },
+
+  $test: {
     debug: {
       hydration: true,
     },
@@ -83,27 +125,6 @@ export default defineNuxtConfig({
       // @nuxt/test-utils clones while building the Vitest project.
       debugModuleMutation: false,
     },
-  },
-
-  drizzle: {
-    dialect: 'postgresql',
-    driver: 'postgres-js',
-    schemaPath: './server/database/index.ts',
-    migrationsDir: './server/database/migrations',
-    devMock: {
-      studio: true,
-    },
-    connection: {
-      host: '{{POSTGRES_HOST}}',
-      port: '{{POSTGRES_PORT}}',
-      user: '{{POSTGRES_USER}}',
-      password: '{{POSTGRES_PASSWORD}}',
-      database: '{{POSTGRES_DB}}',
-    },
-  },
-
-  migration: {
-    migrationsDir: './server/database/migrations',
   },
 
   ui: {
@@ -117,6 +138,6 @@ export default defineNuxtConfig({
   },
 
   icon: {
-    provider: 'server',
+    clientBundle: { scan: true },
   },
 })

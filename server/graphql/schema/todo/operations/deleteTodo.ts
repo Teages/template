@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm'
-import { useDrizzle } from '#drizzle'
 import { builder } from '#server/graphql/builder'
+import { useDrizzle } from '#server/utils/db'
 import { useAuthSession } from '#server/utils/session'
 
 const DeleteTodoInput = builder.inputType('DeleteTodoInput', {

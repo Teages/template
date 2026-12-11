@@ -18,8 +18,8 @@ interface NuxtDevServer {
 /**
  * Boots the shared e2e infrastructure once per run:
  * - the app in-process via `loadNuxt` — same dev pipeline as `pnpm dev`
- *   (modules, in-memory PGlite devMock) served on E2E_BASE_URL, reusing an
- *   already-running server when present;
+ *   (modules, Nitro's native Miniflare runner with local D1 from `wrangler.jsonc`)
+ *   served on E2E_BASE_URL, reusing an already-running server when present;
  * - a shared chromium `launchServer` on E2E_BROWSER_WS so every worker
  *   connects to one browser instead of launching its own.
  */
@@ -60,6 +60,13 @@ async function startDevServer(): Promise<{ close: () => Promise<void> }> {
       // keep the vitest output clean; boot failures surface as thrown errors
       logLevel: 'silent',
       devtools: false,
+      vite: {
+        define: {
+          // Forward test mode into the isolated Miniflare worker so Yoga
+          // exercises the production persisted-operations allowlist.
+          'import.meta.env.TEST': true,
+        },
+      },
       nitro: {
         handlers: [
           {
@@ -93,9 +100,17 @@ async function startDevServer(): Promise<{ close: () => Promise<void> }> {
     throw new Error('Nuxt dev build finished without a server handler')
   }
 
-  // No readiness polling: like `nuxt dev`, serving starts as soon as the
-  // build resolves. Lazy compilation and the dev-database schema push are
-  // absorbed by the first request (tests have a 120s timeout).
+  // Warm up the Miniflare worker (D1 migrations + SSR bundle) before parallel
+  // Playwright workers hit the server concurrently.
+  for (const path of ['/api/health', '/sign-in']) {
+    const res = await fetch(`${E2E_BASE_URL}${path}`, {
+      signal: AbortSignal.timeout(30_000),
+    })
+    if (!res.ok) {
+      await nuxt.close()
+      throw new Error(`Dev server warm-up failed for ${path}: ${res.status} ${res.statusText}`)
+    }
+  }
 
   return {
     close: async () => {

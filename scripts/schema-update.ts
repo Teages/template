@@ -1,18 +1,29 @@
 /// <reference types="@nuxt/nitro-server" />
 
 import type { RequestListener } from 'node:http'
+import { readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
+import { resolve } from 'node:path'
 import { exit } from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { buildNuxt, loadNuxt } from 'nuxt/kit'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
 
+async function updateFile(filePath: string, content: string): Promise<boolean> {
+  const resolvedPath = resolve(rootDir, 'shared', filePath)
+  const existing = await readFile(resolvedPath, 'utf-8').catch(() => null)
+  if (existing !== content) {
+    await writeFile(resolvedPath, content)
+    return true
+  }
+  return false
+}
+
 /**
  * Regenerates `shared/schema.graphql` and `shared/gazania.ts` by booting the
- * app in dev mode and requesting `/api/graphql` once, which loads the GraphQL
- * schema module (`server/graphql/schema.ts`) whose dev-mode side effect
- * prints the schema.
+ * app in dev mode with a script-only endpoint that runs `generateSchemaFile()`
+ * inside the Nitro environment, then writing the outputs from Node.
  */
 async function main() {
   const nuxt = await loadNuxt({
@@ -23,6 +34,14 @@ async function main() {
       // keep the output clean; boot failures surface as thrown errors
       logLevel: 'silent',
       devtools: false,
+      nitro: {
+        handlers: [
+          {
+            route: '/_schema-update',
+            handler: fileURLToPath(new URL('./schema-update-handler.ts', import.meta.url)),
+          },
+        ],
+      },
       vite: {
         server: { hmr: false },
         define: { 'import.meta.env.UPDATE_SCHEMA': true },
@@ -40,7 +59,7 @@ async function main() {
       res.writeHead(503).end()
     }
   })
-  await new Promise<void>(resolve => httpServer.listen(0, '127.0.0.1', resolve))
+  await new Promise<void>(resolveListen => httpServer.listen(0, '127.0.0.1', resolveListen))
   const { port } = httpServer.address() as { port: number }
 
   let error: Error | undefined
@@ -54,15 +73,16 @@ async function main() {
       throw new Error('Nuxt dev build finished without a server handler')
     }
 
-    const res = await fetch(`http://127.0.0.1:${port}/api/graphql`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ query: '{ __typename }' }),
-      signal: AbortSignal.timeout(10_000),
+    const res = await fetch(`http://127.0.0.1:${port}/_schema-update`, {
+      signal: AbortSignal.timeout(30_000),
     })
     if (res.status !== 200) {
-      throw new Error(`GraphQL request failed with status ${res.status}`)
+      throw new Error(`Schema update request failed with status ${res.status}`)
     }
+
+    const { sdl, type } = await res.json() as { sdl: string, type: string }
+    await updateFile('schema.graphql', sdl)
+    await updateFile('gazania.ts', type)
   }
   catch (err) {
     error = err as Error
@@ -70,10 +90,10 @@ async function main() {
   finally {
     await nuxt.close()
     httpServer.closeAllConnections()
-    await new Promise<void>((resolve, reject) => {
-      httpServer.close(error => (error
-        ? reject(error)
-        : resolve()))
+    await new Promise<void>((resolveClose, reject) => {
+      httpServer.close(closeError => (closeError
+        ? reject(closeError)
+        : resolveClose()))
     })
   }
 

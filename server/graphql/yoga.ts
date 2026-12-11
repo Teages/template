@@ -15,7 +15,7 @@ export interface GraphqlYogaOptions {
 }
 
 export function createGraphqlYoga(options?: GraphqlYogaOptions) {
-  const isTest = process.env.NODE_ENV === 'test' || !!process.env.VITEST
+  const isTest = Boolean(import.meta.env.TEST) || process.env.NODE_ENV === 'test' || !!process.env.VITEST
   const allowArbitraryOperations = options?.allowArbitraryOperations ?? defaultAllowArbitraryOperations(isTest)
 
   return createYoga<{ event: H3Event<any> }>({

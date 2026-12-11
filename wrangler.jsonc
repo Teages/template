@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nuxt-app",
+  "compatibility_date": "2026-08-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  // Nitro generates the deployable config (main / assets / compatibility_date)
+  // into .output/server/wrangler.json from this file.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nuxt-app",
+      // Run `pnpm wrangler d1 create nuxt-app`, then set this to the returned
+      // id (also exported as CLOUDFLARE_D1_DATABASE_ID for drizzle-kit).
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+}

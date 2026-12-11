@@ -9,6 +9,12 @@ export function api(rootDir: string): TestProjectConfiguration {
     overrides: {
       rootDir,
       test: true,
+      // Vitest runs the Nitro environment in Node (`nitro/vite` overrides the
+      // runner to `node-worker` too); set it here so `getVitestConfigFromNuxt`
+      // does not boot Miniflare while extracting the Vite config.
+      nitro: {
+        devServer: { runner: 'node-worker' },
+      },
     },
   }), defineConfig({
     test: {

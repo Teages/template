@@ -5,6 +5,8 @@
 .nitro
 .cache
 dist
+.wrangler
+server/worker-configuration.d.ts
 
 # Node dependencies
 node_modules
@@ -22,6 +24,8 @@ logs
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
 
 # Test results
 /coverage

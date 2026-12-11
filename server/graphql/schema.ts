@@ -1,5 +1,3 @@
-import { readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
 import process from 'node:process'
 import { builder } from './builder'
 
@@ -16,7 +14,9 @@ export async function generateSchemaFile() {
   // pothos chain against the CJS entry, splitting graphql into two realms
   // and making printSchema() throw "from another module or realm".
   // "graphql/index.js" deterministically hits the same realm as the schema.
-  const { printSchema: printGraphQLSchema } = await import('graphql/index.js')
+  const { printSchema: printGraphQLSchema } = globalThis.navigator?.userAgent === 'Cloudflare-Workers'
+    ? await import('graphql')
+    : await import('graphql/index.js')
 
   const sdl = printGraphQLSchema(schema)
   const type = generate({
@@ -31,12 +31,25 @@ export async function generateSchemaFile() {
   return { sdl, type }
 }
 
-if (import.meta.dev && process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
-  async function updateFile(path: string, content: string) {
-    const resolvedPath = resolve(import.meta.dirname, '../../shared', path)
-    const existing = await readFile(resolvedPath, 'utf-8').catch(() => null)
+if (
+  import.meta.dev
+    && process.env.NODE_ENV !== 'test'
+    && !process.env.VITEST
+    && typeof import.meta.dirname === 'string'
+    && globalThis.navigator?.userAgent !== 'Cloudflare-Workers'
+) {
+  // Imported here rather than at module scope: the production worker bundle
+  // must not pull in `node:fs`.
+  // eslint-disable-next-line antfu/no-top-level-await
+  const fs = await import('node:fs/promises')
+  // eslint-disable-next-line antfu/no-top-level-await
+  const path = await import('node:path')
+
+  async function updateFile(filePath: string, content: string) {
+    const resolvedPath = path.resolve(import.meta.dirname, '../../shared', filePath)
+    const existing = await fs.readFile(resolvedPath, 'utf-8').catch(() => null)
     if (existing !== content) {
-      await writeFile(resolvedPath, content)
+      await fs.writeFile(resolvedPath, content)
       return true
     }
     return false
