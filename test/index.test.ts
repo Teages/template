@@ -1,8 +1,8 @@
+import { test } from 'package-name'
 import { describe, expect, it } from 'vitest'
-import { test } from '../src'
 
 describe('package-name', () => {
-  it.todo('works', () => {
+  it('works', () => {
     expect(test()).toBe('works!')
   })
 })

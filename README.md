@@ -9,7 +9,7 @@ npx giget@latest gh:teages/template package-name
 > [!NOTE]
 > TODO:
 > - [ ] Update package name: replace `package-name` with your package name
-> - [ ] Update repo path: replace `Teages/repo` with your package name
+> - [ ] Update repo path: replace `Teages/repo` with your GitHub owner/repo
 > - [ ] Update author name: replace `Teages` with your name
 > - [ ] Install autofix.ci
 > - [ ] Update package description
@@ -23,7 +23,6 @@ npx giget@latest gh:teages/template package-name
 [![npm downloads][npm-downloads-src]][npm-downloads-href]
 
 <!-- [![bundle][bundle-src]][bundle-href] -->
-<!-- [![Codecov][codecov-src]][codecov-href] -->
 
 This is my package description.
 
@@ -48,22 +47,29 @@ bun install package-name
 Import:
 
 ```js
-// ESM
 import { test } from 'package-name'
 ```
 
+The package ships a single ES module (`dist/index.mjs`). On Node.js 22.18+ you can also load it from CommonJS:
+
 ```js
-// CommonJS
 const { test } = require('package-name')
 ```
 
 ## Development
 
 - Clone this repository
-- Install latest LTS version of [Node.js](https://nodejs.org/en/)
-- Enable [Corepack](https://github.com/nodejs/corepack) using `corepack enable`
-- Install dependencies using `pnpm install`
-- Run interactive tests using `pnpm dev`
+- Install the pinned [Node.js](https://nodejs.org/en/) version (`26`, see `.nvmrc`)
+- Install dependencies using `pnpm install` (pnpm is pinned to `12.28.0` via `devEngines` in `package.json`)
+
+Scripts:
+
+- `pnpm lint` — check code style with ESLint
+- `pnpm fmt` — apply ESLint fixes
+- `pnpm typecheck` — type-check with `tsc`
+- `pnpm test` — run the test suite with Vitest
+- `pnpm build` — build `dist/` with tsdown and check the package with `publint` and `attw`
+- `pnpm play` — run the playground against `src/`
 
 ## License
 
@@ -76,8 +82,5 @@ Published under [MIT License](./LICENSE).
 [npm-downloads-src]: https://img.shields.io/npm/dm/package-name?style=flat&color=blue
 [npm-downloads-href]: https://npmjs.com/package/package-name
 
-<!-- [codecov-src]: https://img.shields.io/codecov/c/gh/Teages/repo/main?style=flat&color=blue
-[codecov-href]: https://codecov.io/gh/Teages/repo
-
-[bundle-src]: https://img.shields.io/bundlephobia/minzip/package-name?style=flat&color=blue
+<!-- [bundle-src]: https://img.shields.io/bundlephobia/minzip/package-name?style=flat&color=blue
 [bundle-href]: https://bundlephobia.com/result?p=package-name -->

@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
 
-import { test } from '../src'
+import { test } from 'package-name'
 
 console.log(test())
